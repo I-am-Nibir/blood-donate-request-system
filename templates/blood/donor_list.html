@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Find Donors - Blood Donate &amp; Request System{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Find Blood Donors</h1>
+<form method="get" class="card shadow-sm mb-4"><div class="card-body">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-3"><label class="form-label">Search</label>
+      <input class="form-control" type="text" name="q" value="{{ filters.q }}" placeholder="Name or location"></div>
+    <div class="col-md-2"><label class="form-label">Blood Group</label>
+      <select class="form-select" name="blood_group">
+        <option value="">All groups</option>
+        {% for value, label in blood_groups %}
+        <option value="{{ value }}" {% if filters.blood_group == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select></div>
+    <div class="col-md-3"><label class="form-label">Location</label>
+      <input class="form-control" type="text" name="location" value="{{ filters.location }}" placeholder="e.g. Feni"></div>
+    <div class="col-md-2"><label class="form-label">Availability</label>
+      <select class="form-select" name="availability">
+        <option value="">Any</option>
+        {% for value, label in availability_choices %}
+        <option value="{{ value }}" {% if filters.availability == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select></div>
+    <div class="col-md-2 d-flex gap-2">
+      <button type="submit" class="btn btn-danger flex-fill">Search</button>
+      <a class="btn btn-outline-secondary" href="{% url 'donor_list' %}">Reset</a>
+    </div>
+  </div>
+</div></form>
+
+{% if page_obj.object_list %}
+<div class="row g-3">
+  {% for donor in page_obj %}
+  <div class="col-md-4">
+    <div class="card h-100 shadow-sm"><div class="card-body">
+      <span class="badge bg-danger blood-badge">{{ donor.blood_group }}</span>
+      <span class="badge {% if donor.availability == 'available' %}bg-success{% else %}bg-secondary{% endif %}">{{ donor.get_availability_display }}</span>
+      <h2 class="h5 mt-2">{{ donor.name }}</h2>
+      <p class="mb-1">📍 {{ donor.location }}</p>
+      <p class="mb-1">📞 {{ donor.phone }}</p>
+      <p class="mb-2">Last donation: {{ donor.last_donation_date|date:"d M Y"|default:"Not recorded" }}</p>
+      <a class="btn btn-outline-danger btn-sm" href="{% url 'donor_detail' donor.pk %}">View Donor</a>
+    </div></div>
+  </div>
+  {% endfor %}
+</div>
+<div class="mt-4">{% include "blood/_pagination.html" %}</div>
+{% else %}
+<div class="alert alert-warning">No donors match your search. Try different filters.</div>
+{% endif %}
+{% endblock %}

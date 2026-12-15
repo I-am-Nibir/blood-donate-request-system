@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Blood Requests - Blood Donate &amp; Request System{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Blood Requests</h1>
+  <a class="btn btn-danger" href="{% url 'request_create' %}">Create Request</a>
+</div>
+<form method="get" class="card shadow-sm mb-4"><div class="card-body">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-3"><label class="form-label">Blood Group</label>
+      <select class="form-select" name="blood_group">
+        <option value="">All groups</option>
+        {% for value, label in blood_groups %}
+        <option value="{{ value }}" {% if filters.blood_group == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select></div>
+    <div class="col-md-4"><label class="form-label">Location</label>
+      <input class="form-control" type="text" name="location" value="{{ filters.location }}" placeholder="Hospital location"></div>
+    <div class="col-md-3"><label class="form-label">Status</label>
+      <select class="form-select" name="status">
+        <option value="">All statuses</option>
+        {% for value, label in status_choices %}
+        <option value="{{ value }}" {% if filters.status == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select></div>
+    <div class="col-md-2 d-flex gap-2">
+      <button type="submit" class="btn btn-danger flex-fill">Filter</button>
+      <a class="btn btn-outline-secondary" href="{% url 'request_list' %}">Reset</a>
+    </div>
+  </div>
+</div></form>
+
+{% if page_obj.object_list %}
+<div class="row g-3">
+  {% for r in page_obj %}
+  <div class="col-md-4">
+    <div class="card h-100 shadow-sm"><div class="card-body">
+      <span class="badge bg-danger blood-badge">{{ r.blood_group }}</span>
+      <span class="badge {% if r.status == 'pending' %}bg-warning text-dark{% elif r.status == 'fulfilled' %}bg-success{% else %}bg-secondary{% endif %}">{{ r.get_status_display }}</span>
+      {% if r.priority == 'urgent' %}<span class="badge bg-dark">Urgent</span>{% endif %}
+      <h2 class="h5 mt-2">{{ r.patient_name }}</h2>
+      <p class="mb-1">🏥 {{ r.hospital_name }}, {{ r.location }}</p>
+      <p class="mb-1">📅 {{ r.required_date|date:"d F Y" }} · {{ r.bags_required }} bag(s)</p>
+      <p class="mb-2">📞 {{ r.contact_number }}</p>
+      <a class="btn btn-outline-danger btn-sm" href="{% url 'request_detail' r.pk %}">View Details</a>
+    </div></div>
+  </div>
+  {% endfor %}
+</div>
+<div class="mt-4">{% include "blood/_pagination.html" %}</div>
+{% else %}
+<div class="alert alert-warning">No blood requests match your filters.</div>
+{% endif %}
+{% endblock %}

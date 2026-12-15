@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Delete Blood Request{% endblock %}
+{% block content %}
+<div class="card shadow-sm border-danger"><div class="card-body">
+  <h1 class="h4">Delete Blood Request</h1>
+  <p>Are you sure you want to delete the {{ blood_request.blood_group }} request for
+     {{ blood_request.patient_name }} at {{ blood_request.hospital_name }}?</p>
+  <form method="post">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger">Yes, Delete</button>
+    <a class="btn btn-outline-secondary" href="{% url 'my_requests' %}">Cancel</a>
+  </form>
+</div></div>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Delete Donor Profile{% endblock %}
+{% block content %}
+<div class="card shadow-sm border-danger"><div class="card-body">
+  <h1 class="h4">Delete Donor Profile</h1>
+  <p>Are you sure you want to delete your donor profile ({{ donor.name }}, {{ donor.blood_group }})?</p>
+  <form method="post">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger">Yes, Delete</button>
+    <a class="btn btn-outline-secondary" href="{% url 'dashboard' %}">Cancel</a>
+  </form>
+</div></div>
+{% endblock %}

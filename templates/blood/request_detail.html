@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Blood Request Details{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Blood Request Details</h1>
+<div class="card shadow-sm mb-4"><div class="card-body">
+  <span class="badge bg-danger blood-badge">{{ blood_request.blood_group }}</span>
+  <span class="badge {% if blood_request.status == 'pending' %}bg-warning text-dark{% elif blood_request.status == 'fulfilled' %}bg-success{% else %}bg-secondary{% endif %}">{{ blood_request.get_status_display }}</span>
+  <span class="badge bg-info text-dark">Priority: {{ blood_request.get_priority_display }}</span>
+  <dl class="row mt-3 mb-0">
+    <dt class="col-sm-3">Patient</dt><dd class="col-sm-9">{{ blood_request.patient_name }}</dd>
+    <dt class="col-sm-3">Blood Group</dt><dd class="col-sm-9">{{ blood_request.blood_group }}</dd>
+    <dt class="col-sm-3">Hospital</dt><dd class="col-sm-9">{{ blood_request.hospital_name }}</dd>
+    <dt class="col-sm-3">Location</dt><dd class="col-sm-9">{{ blood_request.location }}</dd>
+    <dt class="col-sm-3">Required Date</dt><dd class="col-sm-9">{{ blood_request.required_date|date:"d F Y" }}</dd>
+    <dt class="col-sm-3">Bags Required</dt><dd class="col-sm-9">{{ blood_request.bags_required }}</dd>
+    <dt class="col-sm-3">Contact</dt><dd class="col-sm-9">{{ blood_request.contact_number }}</dd>
+    <dt class="col-sm-3">Status</dt><dd class="col-sm-9">{{ blood_request.get_status_display }}</dd>
+    <dt class="col-sm-3">Reason / Description</dt><dd class="col-sm-9">{{ blood_request.description|default:"-" }}</dd>
+    <dt class="col-sm-3">Requested By</dt><dd class="col-sm-9">{{ blood_request.requester.get_full_name|default:blood_request.requester.username }}</dd>
+    <dt class="col-sm-3">Compatible Donor Groups</dt>
+    <dd class="col-sm-9">{% for group in blood_request.compatible_donor_groups %}<span class="badge bg-danger">{{ group }}</span> {% endfor %}</dd>
+  </dl>
+
+  {% if user.is_authenticated and blood_request.requester == user %}
+  <div class="mt-3 d-flex flex-wrap gap-2 align-items-center">
+    <a class="btn btn-danger" href="{% url 'request_update' blood_request.pk %}">Edit Request</a>
+    <a class="btn btn-outline-dark" href="{% url 'request_delete' blood_request.pk %}">Delete</a>
+    <form method="post" action="{% url 'request_status_update' blood_request.pk %}" class="d-flex gap-2">
+      {% csrf_token %}
+      <select class="form-select form-select-sm" name="status" aria-label="Update status">
+        <option value="pending" {% if blood_request.status == 'pending' %}selected{% endif %}>Pending</option>
+        <option value="fulfilled" {% if blood_request.status == 'fulfilled' %}selected{% endif %}>Fulfilled</option>
+        <option value="cancelled" {% if blood_request.status == 'cancelled' %}selected{% endif %}>Cancelled</option>
+      </select>
+      <button type="submit" class="btn btn-outline-danger btn-sm">Update Status</button>
+    </form>
+  </div>
+  {% endif %}
+  <a class="btn btn-outline-secondary mt-3" href="{% url 'request_list' %}">Back to Requests</a>
+</div></div>
+
+<h2 class="h5">Available Compatible Donors</h2>
+{% if matching_donors %}
+<div class="row g-3">
+  {% for donor in matching_donors %}
+  <div class="col-md-4"><div class="card h-100 shadow-sm"><div class="card-body">
+    <span class="badge bg-danger">{{ donor.blood_group }}</span>
+    <span class="badge bg-success">{{ donor.get_availability_display }}</span>
+    <h3 class="h6 mt-2">{{ donor.name }}</h3>
+    <p class="mb-1">📍 {{ donor.location }} · 📞 {{ donor.phone }}</p>
+    <a class="btn btn-outline-danger btn-sm" href="{% url 'donor_detail' donor.pk %}">View Donor</a>
+  </div></div></div>
+  {% endfor %}
+</div>
+{% else %}
+<p class="text-muted">No available compatible donors found yet.
+  <a href="{% url 'donor_list' %}?blood_group={{ blood_request.blood_group }}&amp;availability=available">Search donors</a>.</p>
+{% endif %}
+{% endblock %}

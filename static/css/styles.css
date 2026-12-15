@@ -1,0 +1,7 @@
+body { background: #fff7f7; }
+.hero { background: linear-gradient(135deg, #b02a37, #dc3545); color: #fff; border-radius: 1rem; }
+.stat-card { border: none; border-radius: 1rem; box-shadow: 0 .25rem .75rem rgba(0,0,0,.08); }
+.stat-number { font-size: 2rem; font-weight: 700; color: #dc3545; }
+.blood-badge { font-size: 1rem; }
+.card { border-radius: .75rem; }
+footer a { text-decoration: none; }

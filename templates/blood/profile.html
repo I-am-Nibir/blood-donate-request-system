@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}My Profile - Blood Donate &amp; Request System{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">My Profile</h1>
+<div class="card shadow-sm"><div class="card-body">
+  {% if user_profile.profile_picture %}
+    <img src="{{ user_profile.profile_picture.url }}" alt="Profile picture" class="rounded mb-3" width="120">
+  {% endif %}
+  <dl class="row mb-0">
+    <dt class="col-sm-3">Full Name</dt><dd class="col-sm-9">{{ user.get_full_name|default:user.username }}</dd>
+    <dt class="col-sm-3">Username</dt><dd class="col-sm-9">{{ user.username }}</dd>
+    <dt class="col-sm-3">Email</dt><dd class="col-sm-9">{{ user.email|default:"-" }}</dd>
+    <dt class="col-sm-3">Phone Number</dt><dd class="col-sm-9">{{ user_profile.phone|default:"-" }}</dd>
+    <dt class="col-sm-3">Blood Group</dt><dd class="col-sm-9">{% if user_profile.blood_group %}<span class="badge bg-danger">{{ user_profile.blood_group }}</span>{% else %}-{% endif %}</dd>
+    <dt class="col-sm-3">Location</dt><dd class="col-sm-9">{{ user_profile.location|default:"-" }}</dd>
+    <dt class="col-sm-3">Date of Birth</dt><dd class="col-sm-9">{{ user_profile.date_of_birth|date:"d F Y"|default:"-" }}{% if user_profile.age %} (Age: {{ user_profile.age }}){% endif %}</dd>
+    <dt class="col-sm-3">Donor Profile</dt>
+    <dd class="col-sm-9">{% if donor_profile %}{{ donor_profile.get_availability_display }} —
+      <a href="{% url 'donor_detail' donor_profile.pk %}">view</a>{% else %}Not created —
+      <a href="{% url 'donor_create' %}">become a donor</a>{% endif %}</dd>
+  </dl>
+  <a class="btn btn-danger mt-3" href="{% url 'profile_update' %}">Update Profile</a>
+</div></div>
+{% endblock %}

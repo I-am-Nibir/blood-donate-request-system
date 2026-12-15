@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} - Blood Donate &amp; Request System{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-md-7">
+  <div class="card shadow-sm"><div class="card-body">
+    <h1 class="h4 mb-3">{{ title }}</h1>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% include "blood/_form_fields.html" %}
+      <button type="submit" class="btn btn-danger">Save Donor Profile</button>
+      <a class="btn btn-outline-secondary" href="{% url 'dashboard' %}">Cancel</a>
+    </form>
+  </div></div>
+</div></div>
+{% endblock %}

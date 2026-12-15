@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - Blood Donate &amp; Request System{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">My Dashboard</h1>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3"><div class="card stat-card text-center p-3"><div class="stat-number">{{ my_requests_count }}</div><div>My Requests</div></div></div>
+  <div class="col-6 col-md-3"><div class="card stat-card text-center p-3"><div class="stat-number">{{ my_pending_count }}</div><div>My Pending</div></div></div>
+  <div class="col-6 col-md-3"><div class="card stat-card text-center p-3"><div class="stat-number">{{ available_donors }}</div><div>Available Donors</div></div></div>
+  <div class="col-6 col-md-3"><div class="card stat-card text-center p-3"><div class="stat-number">{{ active_requests }}</div><div>Active Requests</div></div></div>
+</div>
+
+<div class="row g-3">
+  <div class="col-md-6">
+    <div class="card shadow-sm h-100"><div class="card-body">
+      <h2 class="h5">My Donor Profile</h2>
+      {% if donor_profile %}
+        <p><span class="badge bg-danger">{{ donor_profile.blood_group }}</span>
+           <span class="badge {% if donor_profile.availability == 'available' %}bg-success{% else %}bg-secondary{% endif %}">{{ donor_profile.get_availability_display }}</span></p>
+        <p class="mb-1">{{ donor_profile.name }} · {{ donor_profile.location }}</p>
+        <p class="mb-3">📞 {{ donor_profile.phone }}</p>
+        <a class="btn btn-outline-danger btn-sm" href="{% url 'donor_detail' donor_profile.pk %}">View</a>
+        <a class="btn btn-outline-secondary btn-sm" href="{% url 'donor_update' %}">Edit</a>
+        <a class="btn btn-outline-dark btn-sm" href="{% url 'donor_delete' %}">Delete</a>
+      {% else %}
+        <p class="text-muted">You have not created a donor profile yet.</p>
+        <a class="btn btn-danger btn-sm" href="{% url 'donor_create' %}">Become a Donor</a>
+      {% endif %}
+    </div></div>
+  </div>
+  <div class="col-md-6">
+    <div class="card shadow-sm h-100"><div class="card-body">
+      <h2 class="h5">Donors by Blood Group</h2>
+      {% if donors_by_group %}
+      <ul class="list-group list-group-flush">
+        {% for row in donors_by_group %}
+        <li class="list-group-item d-flex justify-content-between">
+          <span class="badge bg-danger">{{ row.blood_group }}</span><span>{{ row.total }} donor(s)</span>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}<p class="text-muted">No donors registered yet.</p>{% endif %}
+    </div></div>
+  </div>
+</div>
+
+<h2 class="h5 mt-4">My Recent Requests</h2>
+{% if recent_my_requests %}
+<div class="table-responsive"><table class="table table-striped align-middle">
+  <thead><tr><th>Patient</th><th>Blood</th><th>Hospital</th><th>Required Date</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for r in recent_my_requests %}
+    <tr><td>{{ r.patient_name }}</td><td><span class="badge bg-danger">{{ r.blood_group }}</span></td>
+        <td>{{ r.hospital_name }}</td><td>{{ r.required_date|date:"d M Y" }}</td>
+        <td>{{ r.get_status_display }}</td>
+        <td><a class="btn btn-sm btn-outline-danger" href="{% url 'request_detail' r.pk %}">Details</a></td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}
+<p class="text-muted">You have not created any blood request yet.
+  <a href="{% url 'request_create' %}">Create one</a>.</p>
+{% endif %}
+{% endblock %}

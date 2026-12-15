@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ donor.name }} - Donor Details{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Donor Details</h1>
+<div class="card shadow-sm"><div class="card-body">
+  <span class="badge bg-danger blood-badge">{{ donor.blood_group }}</span>
+  <span class="badge {% if donor.availability == 'available' %}bg-success{% else %}bg-secondary{% endif %}">{{ donor.get_availability_display }}</span>
+  <dl class="row mt-3 mb-0">
+    <dt class="col-sm-3">Name</dt><dd class="col-sm-9">{{ donor.name }}</dd>
+    <dt class="col-sm-3">Blood Group</dt><dd class="col-sm-9">{{ donor.blood_group }}</dd>
+    <dt class="col-sm-3">Location</dt><dd class="col-sm-9">{{ donor.location }}</dd>
+    <dt class="col-sm-3">Last Donation Date</dt><dd class="col-sm-9">{{ donor.last_donation_date|date:"d F Y"|default:"Not recorded" }}</dd>
+    <dt class="col-sm-3">Availability</dt><dd class="col-sm-9">{{ donor.get_availability_display }}</dd>
+    <dt class="col-sm-3">Contact Number</dt><dd class="col-sm-9">{{ donor.phone }}</dd>
+    <dt class="col-sm-3">Description</dt><dd class="col-sm-9">{{ donor.description|default:"-" }}</dd>
+    <dt class="col-sm-3">Can Donate To</dt>
+    <dd class="col-sm-9">{% for group in donor.can_donate_to %}<span class="badge bg-danger">{{ group }}</span> {% endfor %}</dd>
+  </dl>
+  {% if user.is_authenticated and donor.user == user %}
+    <a class="btn btn-danger mt-3" href="{% url 'donor_update' %}">Edit My Donor Profile</a>
+    <a class="btn btn-outline-dark mt-3" href="{% url 'donor_delete' %}">Delete</a>
+  {% endif %}
+  <a class="btn btn-outline-secondary mt-3" href="{% url 'donor_list' %}">Back to Donors</a>
+</div></div>
+{% endblock %}

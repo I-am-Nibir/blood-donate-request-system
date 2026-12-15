@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Blood Donate &amp; Request System{% endblock %}</title>
+  {% load static %}
+  <link href="{% static 'vendor/bootstrap.min.css' %}" rel="stylesheet">
+  <link href="{% static 'css/styles.css' %}" rel="stylesheet">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-danger shadow-sm">
+  <div class="container">
+    <a class="navbar-brand fw-bold" href="{% url 'home' %}">🩸 Blood Donate &amp; Request</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu"
+            aria-controls="navMenu" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item"><a class="nav-link" href="{% url 'home' %}">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'donor_list' %}">Find Donors</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'request_list' %}">Blood Requests</a></li>
+        {% if user.is_authenticated %}
+        <li class="nav-item"><a class="nav-link" href="{% url 'request_create' %}">Create Request</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'my_requests' %}">My Requests</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'dashboard' %}">Dashboard</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'profile' %}">My Profile</a></li>
+        {% endif %}
+        <li class="nav-item"><a class="nav-link" href="{% url 'about' %}">About</a></li>
+      </ul>
+      <ul class="navbar-nav">
+        {% if user.is_authenticated %}
+        <li class="nav-item"><span class="navbar-text text-white me-2">Hi, {{ user.get_full_name|default:user.username }}</span></li>
+        <li class="nav-item">
+          <form method="post" action="{% url 'logout' %}" class="d-inline">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-light btn-sm">Logout</button>
+          </form>
+        </li>
+        {% else %}
+        <li class="nav-item"><a class="btn btn-outline-light btn-sm me-2" href="{% url 'login' %}">Login</a></li>
+        <li class="nav-item"><a class="btn btn-light btn-sm" href="{% url 'register' %}">Register</a></li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<main class="container py-4">
+  {% if messages %}
+    {% for message in messages %}
+      <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+    {% endfor %}
+  {% endif %}
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="bg-dark text-light py-4 mt-5">
+  <div class="container d-flex flex-column flex-md-row justify-content-between">
+    <span>🩸 Blood Donate &amp; Request System — Find a donor. Save a life.</span>
+    <span><a class="text-light" href="{% url 'donor_list' %}">Find Donors</a> ·
+          <a class="text-light" href="{% url 'request_list' %}">Blood Requests</a> ·
+          <a class="text-light" href="{% url 'about' %}">About</a></span>
+  </div>
+</footer>
+<script src="{% static 'vendor/bootstrap.bundle.min.js' %}"></script>
+<script src="{% static 'js/main.js' %}"></script>
+</body>
+</html>

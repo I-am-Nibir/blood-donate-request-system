@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Home - Blood Donate &amp; Request System{% endblock %}
+{% block content %}
+<section class="hero p-5 mb-4 text-center">
+  <h1 class="display-5 fw-bold">Blood Donate &amp; Request</h1>
+  <p class="lead">Find a donor. Save a life.</p>
+  <p>Register as a blood donor, create a blood request, and find suitable donors by blood group and location.</p>
+  <div class="d-flex flex-wrap gap-2 justify-content-center mt-3">
+    <a class="btn btn-light btn-lg" href="{% url 'donor_list' %}">Find Blood Donor</a>
+    <a class="btn btn-outline-light btn-lg" href="{% url 'request_create' %}">Request Blood</a>
+    <a class="btn btn-outline-light btn-lg" href="{% url 'donor_create' %}">Become a Donor</a>
+    <a class="btn btn-outline-light btn-lg" href="{% url 'request_list' %}">View Blood Requests</a>
+  </div>
+</section>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3"><div class="card stat-card text-center p-3"><div class="stat-number">{{ stats.total_donors }}</div><div>Registered Donors</div></div></div>
+  <div class="col-6 col-md-3"><div class="card stat-card text-center p-3"><div class="stat-number">{{ stats.available_donors }}</div><div>Available Donors</div></div></div>
+  <div class="col-6 col-md-3"><div class="card stat-card text-center p-3"><div class="stat-number">{{ stats.active_requests }}</div><div>Active Requests</div></div></div>
+  <div class="col-6 col-md-3"><div class="card stat-card text-center p-3"><div class="stat-number">{{ stats.fulfilled_requests }}</div><div>Fulfilled Requests</div></div></div>
+</div>
+
+<h2 class="h4">Recent Active Blood Requests</h2>
+{% if recent_requests %}
+<div class="row g-3">
+  {% for r in recent_requests %}
+  <div class="col-md-4">
+    <div class="card h-100 shadow-sm"><div class="card-body">
+      <span class="badge bg-danger blood-badge">{{ r.blood_group }}</span>
+      <span class="badge bg-warning text-dark">{{ r.get_status_display }}</span>
+      <h3 class="h5 mt-2">{{ r.patient_name }}</h3>
+      <p class="mb-1">🏥 {{ r.hospital_name }}, {{ r.location }}</p>
+      <p class="mb-1">📅 Required: {{ r.required_date|date:"d F Y" }} · {{ r.bags_required }} bag(s)</p>
+      <p class="mb-2">📞 {{ r.contact_number }}</p>
+      <a class="btn btn-outline-danger btn-sm" href="{% url 'request_detail' r.pk %}">View Details</a>
+    </div></div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<p class="text-muted">No active blood requests right now.</p>
+{% endif %}
+{% endblock %}
